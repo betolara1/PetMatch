@@ -1,112 +1,84 @@
-# 🐾 Pet Benefits & Engagement Platform
+<div align="center">
 
-> Um ecossistema completo que une o engajamento social entre tutores de pets a um robusto Clube de Benefícios (Emissão de Vouchers e Recompensas).
+# 🐾 Adota Pets
 
-![Visão Geral do Sistema](assets/screenshots/dashboard.png)
+### Plataforma de adoção que conecta adotantes, ONGs e empresas parceiras, do pedido de adoção ao termo de responsabilidade
 
-## 📄 Sobre o Projeto
+![PHP](https://img.shields.io/badge/PHP_8-777BB4?style=for-the-badge&logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 
-### 🎯 Objetivo + Problema
-**Problema:** Clínicas veterinárias e pet shops enfrentam dificuldades em reter clientes e manter um canal de comunicação direto e engajador com tutores. A gestão manual de benefícios costuma ser falha, permitindo fraudes e resgates duplicados.
+> 🔒 **Código privado**: sistema desenvolvido como freelancer, com dados de usuários reais. Este repositório apresenta o projeto: problema, solução, arquitetura e telas. Posso demonstrar o código em entrevista.
 
-**Objetivo:** Prover uma plataforma centralizada que automatiza a distribuição de recompensas, valida regras de negócio em tempo real (Motor de Prevenção de Fraudes) e facilita a interação via chat, aumentando o LTV (Lifetime Value) do cliente para os parceiros.
+</div>
 
 ---
 
-## 🏗️ Arquitetura do Sistema
+## 📸 Telas
 
-O sistema segue uma arquitetura baseada em serviços para garantir a integridade das validações de benefícios.
+| Pets disponíveis | Chat com a ONG |
+|---|---|
+| ![Painel](assets/dashboard.png) | ![Chat](assets/chat.png) |
+
+| Ficha do pet | Termo de responsabilidade | Voucher de parceiro |
+|---|---|---|
+| ![Detalhes](assets/detalhes.png) | ![Termo](assets/termo.png) | ![Voucher](assets/voucher.png) |
+
+---
+
+## 🎯 Problema
+
+ONGs de proteção animal divulgam pets em redes sociais e conversam com interessados por vários canais. O pedido de adoção, a conversa e o termo de responsabilidade ficavam espalhados, e não havia nada que incentivasse quem adota.
+
+## 💡 Solução
+
+Uma plataforma web com três tipos de usuário:
+
+- **Adotante:** procura pets por espécie, sexo, porte e proximidade, pede a adoção, conversa com a ONG e assina o **termo de responsabilidade** pelo sistema.
+- **ONG:** painel com seus pets, pedidos recebidos e termos assinados.
+- **Parceiro (pet shop, clínica):** oferece **vouchers e brindes** para quem adotou, como incentivo à adoção.
+
+Notificações avisam sobre novos pedidos, mensagens e mudanças de status, e as fotos dos pets são **comprimidas no servidor** para carregar rápido e ocupar pouco espaço.
+
+---
+
+## 🏗️ Arquitetura
 
 ```mermaid
 graph TD
-    User((Tutores & Clinicas)) --> WebApp[Frontend Bootstrap/JS]
-    WebApp --> Gateway{API Gateway / Router}
-    
-    subgraph "Backend Services (PHP)"
-        Gateway --> Auth[Service: Auth & Compliance]
-        Gateway --> Chat[Service: Real-time Messaging]
-        Gateway --> Bonus[Motor de Benefícios]
-    end
-    
-    subgraph "Data Layer"
-        Bonus --> DB[(MySQL Relacional)]
-        Auth --> DB
-        Chat --> DB
-    end
-    
-    Bonus -- Validação Assíncrona --> AntiFraud[Rules Engine]
-    AntiFraud -- Emitir Voucher --> VoucherGenerator[PDF/Unique Code]
+    A["🙋 Adotante"] --> F["Front-end<br/>HTML · CSS · JavaScript"]
+    O["🏠 ONG"] --> F
+    P["🏪 Parceiro"] --> F
+    F -->|"fetch / JSON"| API["API PHP<br/>pets, pedidos, chat,<br/>termos, vouchers"]
+    API <--> DB[("MySQL")]
+    API --> IMG["Compressão de imagens<br/>(GD)"]
+    F --> GEO["Nominatim / ViaCEP<br/>localização"]
 ```
+
+### Decisões técnicas
+
+- **API única em PHP** respondendo em JSON para todas as telas.
+- **Chat e notificações por *polling*** em JavaScript, sem depender de servidor de WebSocket na hospedagem.
+- **Senhas com `password_hash`** e perfis de acesso por tipo de usuário.
+- **Geolocalização** pelo navegador e pela API Nominatim (OpenStreetMap), com endereço pelo CEP.
 
 ---
 
+## 🛠️ Stack
 
-## 📡 Exemplos de API (Request/Response)
-
-### 🎁 Resgate de Benefício
-`POST /api/v1/vouchers/claim`
-
-**Request Body:**
-```json
-{
-  "pet_id": "123",
-  "campaign_id": "99",
-  "accepted_terms": true
-}
-```
-
-**Response (Success):**
-```json
-{
-  "status": "success",
-  "data": {
-    "voucher_code": "PET-ADOPT-2024-XYZ",
-    "expires_at": "2024-12-31",
-    "instructions": "Apresentar o código na recepção da clínica."
-  }
-}
-```
-
-**Response (Error - Fraude/Regra de Negócio):**
-```json
-{
-  "status": "error",
-  "message": "Você já resgatou um benefício desta categoria este mês."
-}
-```
+| Categoria | Tecnologia |
+|---|---|
+| Back-end | PHP 8 · MySQL |
+| Front-end | HTML5 · CSS3 · JavaScript (ES6+) |
+| Integrações | Nominatim (OpenStreetMap) · ViaCEP |
+| Imagens | Biblioteca GD do PHP |
 
 ---
 
-## 🛠️ Stack Tecnológica & Qualidade
+<div align="center">
 
-*   **Backend:** PHP (APIs RESTful).
-*   **Frontend:** HTML5, CSS3, JS Vanilla, Bootstrap 5.
-*   **Infra:** Docker & Docker Compose.
-*   **Testes:** PHPUnit (Suite de testes unitários e de integração).
-*   **CI/CD:** GitHub Actions (Automated Build & Test).
-*   **Docs:** Swagger (disponível em `/api/docs` no ambiente de dev).
+Desenvolvido por **Roberto Kantovitz Lara** · [LinkedIn](https://www.linkedin.com/in/robertokantovitzlara) · [GitHub](https://github.com/betolara1)
 
----
-
-## 📸 Galeria do Sistema
-
-| Painel Principal | Comunicação |
-|:---:|:---:|
-| ![Dashboard](assets/screenshots/dashboard.png) | ![Chat](assets/screenshots/chat.png) |
-| *Painel com métricas e campanhas.* | *Interface de suporte.* |
-
-| Visualização de Dados | Emissão de Recompensas |
-|:---:|:---:|
-| ![Detalhes](assets/screenshots/detalhes.png) | ![Voucher](assets/screenshots/voucher.png) |
-| *Ficha técnica e regras.* | *Cupom gerado com sucesso.* |
-
----
-
-## 🧪 Testes & Compliance
-O projeto conta com uma cobertura inicial de testes para garantir a segurança do motor de benefícios:
-```bash
-./vendor/bin/phpunit tests
-```
-
----
-**Nota:** Este é um repositório de portfólio. O código-fonte integral não está publicado por conter lógicas proprietárias.
+</div>
